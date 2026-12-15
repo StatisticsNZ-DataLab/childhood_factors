@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-15T08:31:11.264067Z",
+  "_captured_run_id": "r_7493ded63b7e40f4be22247caf3d8e7d",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.CYF_SUMMARY has 3 observations",
+    "NOTE: PROCEDURE PRINT used"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

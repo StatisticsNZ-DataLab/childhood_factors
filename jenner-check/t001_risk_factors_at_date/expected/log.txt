@@ -1,0 +1,227 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* mock input standing in for the result of the indic.* left-join in the original script */
+5          %let by_year=2015;
+6          %let refdate=31dec2014;
+7          data pop_0_14_at_year_indicators;
+8          	array ch_total_da_onben_a[27] ch_total_da_onben_1988-ch_total_da_onben_2014;
+9          	array child_not_a[27] child_not_1988-child_not_2014;
+10         	array child_any_fdgs_a[27] child_any_fdgs_1988-child_any_fdgs_2014;
+11         	array child_CYF_place_a[27] child_CYF_place_1988-child_CYF_place_2014;
+12         	array child_CE_da_a[27] child_CE_da_1988-child_CE_da_2014;
+13         	array child_YJ_CE_da_a[27] child_YJ_CE_da_1988-child_YJ_CE_da_2014;
+14         	array othchd_any_fdgs_abuse_year_a[27] othchd_any_fdgs_abuse_year_1988-othchd_any_fdgs_abuse_year_2014;
+15         	array othchd_not_year_a[27] othchd_not_year_1988-othchd_not_year_2014;
+16         	array othchd_CYF_place_year_a[27] othchd_CYF_place_year_1988-othchd_CYF_place_year_2014;
+17         	array maternal_edu_a[27] maternal_edu_1988-maternal_edu_2014;
+18         	array cg_cust_year_a[27] cg_cust_year_1988-cg_cust_year_2014;
+19         	array cg_comm_year_a[27] cg_comm_year_1988-cg_comm_year_2014;
+20         	array sup[15] supp_JSHCD_atbirth supp_JSWR_TR_atbirth supp_JSWR_atbirth supp_OTH_atbirth supp_SLP_C_atbirth
+21         		supp_SLP_HCD_atbirth supp_SPSR_atbirth supp_YPP_atbirth supp_YP_atbirth supp_dpb_atbirth supp_ib_atbirth
+22         		supp_othben_atbirth supp_sb_atbirth supp_ub_atbirth supp_ucb_atbirth;
+23         	do snz_uid=1 to 24;
+24         		ageat31dec2014 = mod(snz_uid, 15);
+25         		dob = mdy(12,31,2014) - ageat31dec2014*365 - 100;
+26         		by1 = year(dob);
+27         		do i=1 to 15; sup[i]=0; end;
+28         		if mod(snz_uid,7)=0 then supp_dpb_atbirth=1;
+29         		do y=1988 to 2014;
+30         			if y >= by1 then do;
+31         				ch_total_da_onben_a[y-1987] = mod(snz_uid*y, 5)*60*(mod(snz_uid,3)=0);
+32         				child_not_a[y-1987] = (mod(snz_uid+y, 11)=0);
+33         				child_any_fdgs_a[y-1987] = (mod(snz_uid*y, 13)=0);
+34         				child_CYF_place_a[y-1987] = (mod(snz_uid+2*y, 17)=0);
+35         				child_CE_da_a[y-1987] = (mod(snz_uid*y, 19)=0)*30;
+36         				child_YJ_CE_da_a[y-1987] = 0;
+37         				othchd_any_fdgs_abuse_year_a[y-1987] = (mod(snz_uid+y, 23)=0);
+38         				othchd_not_year_a[y-1987] = (mod(snz_uid*y, 29)=0);
+39         				othchd_CYF_place_year_a[y-1987] = 0;
+40         				maternal_edu_a[y-1987] = mod(snz_uid, 4)/2;
+41         				cg_cust_year_a[y-1987] = (mod(snz_uid, 9)=0)*(y=2010);
+42         				cg_comm_year_a[y-1987] = (mod(snz_uid, 10)=0)*(y=2012);
+43         			end;
+44         		end;
+45         		output;
+46         	end;
+47         	drop i y by1;
+48         	format dob date9.;
+49         run;
+
+NOTE: The data set WORK.POP_0_14_AT_YEAR_INDICATORS has 24 observations and 342 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+50
+51
+52         data pop_0_14_risk_indicators;
+53         	set pop_0_14_at_year_indicators;
+54
+55         	keep snz_uid
+56         		ageat&refdate.
+57         		cyf_risk_&by_year.
+58         		risk_factors_&by_year.
+59         		risk_factors_2plus_&by_year.
+60         		corr_risk_&by_year.
+61         		wi_risk_&by_year.
+62         		maternal_no_edu_&by_year.
+63         		WI_onben_ge75_&by_year.
+64         		prop_of_life_onben_&by_year.
+65         		ch_total_da_onben_&by_year.
+66         		days_of_life
+67         		child_any_fdgs_&by_year.
+68         		child_CYF_place_&by_year.
+69         		child_CE_da_&by_year.
+70         		child_not_&by_year.
+71         		othchd_any_fdgs_abuse_&by_year.
+72         		othchd_not_&by_year.
+73         		othchd_CYF_place_&by_year.
+74         		maternal_no_edu_&by_year.
+75         		maternal_edu_&by_year.
+76         		CORR_risk_&by_year.
+77         		cg_cust_&by_year.
+78         		cg_comm_&by_year.;
+79
+80         	ch_total_da_onben_&by_year.=sum(of ch_total_da_onben_1988-ch_total_da_onben_2014);
+81         	child_not_&by_year.=sum(of child_not_1988-child_not_2014);
+82         	child_any_fdgs_&by_year.=sum(of child_any_fdgs_1988-child_any_fdgs_2014);
+83         	child_CYF_place_&by_year.=sum(of child_CYF_place_1988-child_CYF_place_2014);
+84         	child_CE_da_&by_year.=sum(of child_CE_da_1988-child_CE_da_2014);
+85         	child_YJ_CE_da_&by_year.=sum(of child_YJ_CE_da_1988-child_YJ_CE_da_2014);
+86         	othchd_any_fdgs_abuse_&by_year.=sum(of othchd_any_fdgs_abuse_year_1988-othchd_any_fdgs_abuse_year_2014);
+87         	othchd_not_&by_year.=sum(of othchd_not_year_1988-othchd_not_year_2014);
+88         	othchd_CYF_place_&by_year.=sum(of othchd_CYF_place_year_1988-othchd_CYF_place_year_2014);
+89         	maternal_edu_&by_year.=max(of maternal_edu_1988-maternal_edu_2014);
+90         	cg_cust_&by_year.=sum(of cg_cust_year_1988-cg_cust_year_2014);
+91         	cg_comm_&by_year.=sum(of cg_comm_year_1988-cg_comm_year_2014);
+92
+93         * note: the above variables are summed over all the years 1988 onwards even though many individuals are born well  after 1988;
+94         * they are missing prior to anyones birth date o this does not cause any problema nd just makes the coding simpler;
+95
+96         	****************************************;
+97         	* create WI risk factor;
+98         	****************************************;
+99         	* indicator of being supported by benefit at birth;
+100        	supp_ben_at_birth = max(supp_JSHCD_atbirth,
+101        		supp_JSWR_TR_atbirth,
+102        		supp_JSWR_atbirth,
+103        		supp_OTH_atbirth,
+104        		supp_SLP_C_atbirth,
+105        		supp_SLP_HCD_atbirth,
+106        		supp_SPSR_atbirth,
+107        		supp_YPP_atbirth,
+108        		supp_YP_atbirth,
+109        		supp_dpb_atbirth,
+110        		supp_ib_atbirth,
+111        		supp_othben_atbirth,
+112        		supp_sb_atbirth,
+113        		supp_ub_atbirth,
+114        		supp_ucb_atbirth
+115        		);
+116        	days_of_life = mdy(1,1,2015) - dob;
+117        	prop_of_life_onben_&by_year.= ch_total_da_onben_&by_year./days_of_life;
+118        	WI_onben_ge75_&by_year.= (prop_of_life_onben_&by_year. ge 0.75);
+119
+120        	if ageat&refdate.=0 then
+121        		do;
+122        			if supp_ben_at_birth or WI_onben_ge75_&by_year. then
+123        				WI_risk_&by_year. = 1;
+124        			else WI_risk_&by_year. = 0;
+125        		end;
+126        	else
+127        		do;
+128        			if WI_onben_ge75_&by_year. then
+129        				WI_risk_&by_year. = 1;
+130        			else WI_risk_&by_year. = 0;
+131        		end;
+132
+133        	****************************************;
+134        	* create CYF risk factor;
+135        	****************************************;
+136
+137        	* indicator for the children themselves. But if the child is under 3 then
+138        	  include indicator of their siblings;
+139
+140        	* adding sibling info for 0 and 1 year olds;
+141        	* converting the abuse variables into indicators;
+142        	if ageat&refdate. = 0 then
+143        		do;
+144        			CYF_risk_&by_year. = ((sum(child_any_fdgs_&by_year.>0
+145        				,child_CYF_place_&by_year.>0
+146        				,child_CE_da_&by_year.>0
+147        				,child_not_&by_year.>0
+148        				,othchd_any_fdgs_abuse_&by_year.>0
+149        				,othchd_not_&by_year.>0
+150        				,othchd_CYF_place_&by_year.>0
+151        				))>0);
+152        		end;
+153        	else if ageat&refdate. <=2 then
+154        		do;
+155        			CYF_risk_&by_year. = (sum(child_any_fdgs_&by_year.>0
+156        				,child_CYF_place_&by_year.>0
+157        				,child_CE_da_&by_year.>0
+158        				,othchd_any_fdgs_abuse_&by_year.>0
+159        				,othchd_CYF_place_&by_year.>0
+160        				)>0);
+161        		end;
+162        	else
+163        		do;
+164        			CYF_risk_&by_year. = (sum(child_any_fdgs_&by_year.>0
+165        				,child_CYF_place_&by_year.>0
+166        				,child_CE_da_&by_year.>0
+167        				)>0);
+168        		end;
+169
+170        	****************************************;
+171        	* create mother education risk factor;
+172        	****************************************;
+173        	maternal_no_edu_&by_year. = (maternal_edu_&by_year. in (0, 0.5));
+174
+175        	****************************************;
+176        	* create CG CORR_ections risk factor;
+177        	****************************************;
+178        	CORR_risk_&by_year. = (sum(cg_cust_&by_year., cg_comm_&by_year.)>0);
+179
+180        	****************************************;
+181        	* Count risk factors;
+182        	****************************************;
+183        	risk_factors_&by_year.= sum(WI_risk_&by_year.
+184        		,CYF_risk_&by_year.
+185        		,CORR_risk_&by_year.
+186        		,maternal_no_edu_&by_year.
+187        		,0);
+188        	risk_factors_2plus_&by_year.=(risk_factors_&by_year. ge 2);
+189        run;
+
+NOTE: There were 24 observations read from the data set WORK.POP_0_14_AT_YEAR_INDICATORS.
+NOTE: The data set WORK.POP_0_14_RISK_INDICATORS has 24 observations and 22 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+190
+191
+192        * tabulate to check;
+193        proc tabulate data=pop_0_14_risk_indicators missing;
+194        	class ageat&refdate. risk_factors_&by_year. / missing;
+195        	var risk_factors_2plus_&by_year.
+196        		CYF_risk_&by_year.
+197        		corr_risk_&by_year.
+198        		wi_risk_&by_year.
+199        		maternal_no_edu_&by_year.;
+200        	tables ageat&refdate. all,n risk_factors_&by_year.*n
+201        		(risk_factors_2plus_&by_year.
+202        		CYF_risk_&by_year.
+203        		corr_risk_&by_year.
+204        		wi_risk_&by_year.
+205        		maternal_no_edu_&by_year.)*(mean sum);
+206        run;
+NOTE: PROCEDURE TABULATE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

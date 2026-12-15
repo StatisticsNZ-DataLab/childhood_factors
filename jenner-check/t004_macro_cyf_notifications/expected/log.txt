@@ -1,0 +1,177 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* the macros below are copied from tsy-chhd/cyf-rules-macros.sas */
+5          %macro CYF_notifications(ref_id,dateofbirth,st,end,prefix,suffix);
+6
+7          * this is expected to be called in a datastep where a dataset of CYF/YJ events
+8          * are being processed. Can be events relating to the individual themselves
+9          * or it might be relating to other people (eg their siblings/caregivers) ;
+10
+11         * creates counts of CYF notifications, police FV notifications and YJ referrals;
+12         * for an interval  starting at dateofbirth + st years;
+13         *                  ending at dateofbirth + end years;
+14
+15         * prefix - is the first word in the name of the variables created;
+16         *          can be anything but we use child = for reference child
+17         *          or othchild = sibling;
+18         * suffix - is the last part of the name of variables created;
+19         *          can be anything but at_age, or by_age or at_birth are
+20         *          what was expected ;
+21
+22
+23           			if first.&ref_id. then do;
+24
+25         			                        &prefix._not_&suffix. =0;
+26         			                        &prefix._Pol_FV_not_&suffix. =0;
+27         			                      	&prefix._YJ_referral_&suffix. =0;
+28
+29         			end;
+30
+31         			if Business_Area in ('CNP','UNK') and
+32         			intnx('YEAR',&dateofbirth., &st.,'sameday') lt
+33                      event_Start_Date le intnx('YEAR',&dateofbirth., &end.,'sameday') then do;
+34                                if NOTIFIER_ROLE_GROUP	 not in ('PFV') then do;
+35         			                      &prefix._not_&suffix. + 1;
+36         			                                end;
+37         			end;
+38
+39         			if Business_Area in ('CNP','UNK') and
+40                    intnx('YEAR',&dateofbirth., &st.,'sameday') lt event_Start_Date le
+41                              intnx('YEAR',&dateofbirth., &end.,'sameday') then do;
+42
+43         			                        if NOTIFIER_ROLE_GROUP	 in ('PFV') then do;
+44         			                                &prefix._Pol_FV_not_&suffix. + 1;
+45         			                        end;
+46         			end;
+47
+48         			if Business_Area in ('YJU') and
+49                  intnx('YEAR',&dateofbirth., &st.,'sameday') lt event_start_Date
+50                    le intnx('YEAR',&dateofbirth., &end.,'sameday') then do;
+51         								&prefix._YJ_referral_&suffix.+1;
+52         			end;
+53
+54         %mend;
+55
+56         %macro cyf_findings(ref_id,dateofbirth,st,end,prefix,suffix);
+57
+58                         if first.&ref_id. then do;
+59
+60                                 &prefix._fdgs_neglect_&suffix.=0;
+61                                 &prefix._fdgs_phys_abuse_&suffix.=0;
+62                                 &prefix._fdgs_sex_abuse_&suffix.=0;
+63                                 &prefix._fdgs_emot_abuse_&suffix.=0;
+64                                 &prefix._fdgs_behav_rel_&suffix.=0;
+65         						&prefix._fdgs_sh_suic_&suffix.=0;
+66         						&prefix._any_fdgs_abuse_&suffix.=0;
+67                         end;
+68
+69                         if intnx('YEAR',&dateofbirth., &st.,'sameday')
+70                            lt finding_date le intnx('YEAR',&dateofbirth., &end.,'sameday')
+71                   then do;
+72
+73                                 if abuse_type='BRD' then do;
+74                                         &prefix._fdgs_behav_rel_&suffix. + 1;
+75                                 end;
+76                                 if abuse_type='EMO' then do;
+77                                         &prefix._fdgs_emot_abuse_&suffix. + 1;
+78                                 end;
+79                                 if abuse_type='NEG' then do;
+80                                         &prefix._fdgs_neglect_&suffix. + 1;
+81                                 end;
+82                                 if abuse_type='PHY' then do;
+83                                         &prefix._fdgs_phys_abuse_&suffix. + 1;
+84                                 end;
+85                                 if abuse_type='SEX' then do;
+86                                         &prefix._fdgs_sex_abuse_&suffix. + 1;
+87                                 end;
+88         						if abuse_type in ('SHS', 'SHM','SUC') then do;
+89                                         &prefix._fdgs_sh_suic_&suffix. + 1;
+90                                 end;
+91         						if abuse_type in ('EMO','NEG','PHY','SEX') then do;
+92                                         &prefix._any_fdgs_abuse_&suffix. + 1;
+93                                 end;
+94
+95                         end;
+96         %mend;
+97         %macro cyf_placements(ref_id,dateofbirth,st,end,prefix,suffix);
+98
+99         			if first.&ref_id. then do;
+100
+101        			                        &prefix._CYF_place_&suffix.=0;
+102        									&prefix._YJ_place_&suffix.=0;
+103        			end;
+104
+105        			if intnx('YEAR',&dateofbirth., &st.,'sameday') lt
+106        event_Start_Date le intnx('YEAR',&dateofbirth.,&end.,'sameday')
+107        and event_duration ge 28 and business_area in('CNP','UNK') then do;
+108
+109        			                      &prefix._CYF_place_&suffix. + 1;
+110
+111        			end;
+112        						if intnx('YEAR',&dateofbirth., &st.,'sameday')
+113        lt event_Start_Date le intnx('YEAR',&dateofbirth., &end.,'sameday')
+114        and event_duration ge 28 and business_area='YJU' then do;
+115
+116        			                      &prefix._YJ_place_&suffix. + 1;
+117
+118        			end;
+119        %mend;
+120
+121
+122        /* caller: mock CYF events for three children */
+123        data events;
+124        	input snz_uid dob :date9. event_start_date :date9. business_area $ notifier_role_group $ abuse_type $ event_duration;
+125        	finding_date = event_start_date;
+126        	format dob event_start_date finding_date date9.;
+127        	datalines;
+134        ;
+135        run;
+
+NOTE: The data set WORK.EVENTS has 6 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+136
+137        proc sort data=events;
+138        	by snz_uid event_start_date;
+139        run;
+NOTE: There were 6 observations read from the data set WORK.EVENTS.
+NOTE: The data set WORK.EVENTS has 6 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+140
+141        data cyf_summary;
+142        	set events;
+143        	by snz_uid;
+144        	%CYF_notifications(snz_uid,dob,0,5,child,by5);
+145        	%cyf_findings(snz_uid,dob,0,5,child,by5);
+146        	%cyf_placements(snz_uid,dob,0,5,child,by5);
+147        	if last.snz_uid then output;
+148        	keep snz_uid child_:;
+149        run;
+
+NOTE: There were 6 observations read from the data set WORK.EVENTS.
+NOTE: The data set WORK.CYF_SUMMARY has 3 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+150
+151        proc print data=cyf_summary;
+152        	var snz_uid child_not_by5 child_pol_fv_not_by5 child_yj_referral_by5 child_cyf_place_by5 child_any_fdgs_abuse_by5;
+153        run;
+
+NOTE: There were 3 observations read from the data set WORK.CYF_SUMMARY.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

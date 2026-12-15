@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_macro_cyf_notifications",
+  "source_file": "tsy-chhd/cyf-rules-macros.sas",
+  "source_blob_sha": "f502295c6a53a5fee93c9b698a5112e79884d2e5",
+  "source_commit": "42ef0827c8a8bf214dedc2b0267cdf210baa5c06",
+  "notes": "%CYF_notifications, %cyf_findings and %cyf_placements macros copied unchanged, called on six mock CYF events for three children."
+}

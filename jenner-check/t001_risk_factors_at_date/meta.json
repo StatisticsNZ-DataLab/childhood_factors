@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_risk_factors_at_date",
+  "source_file": "tsy-chhd/risk-factors-as-at-date.sas",
+  "source_blob_sha": "c1d1cce0939a0eff717895a2293d827728ffc84d",
+  "source_commit": "42ef0827c8a8bf214dedc2b0267cdf210baa5c06",
+  "notes": "Risk-factor derivation data step and PROC TABULATE check, unmodified; the indic.* left-join result is replaced by a 24-row mock dataset with the same variable names."
+}

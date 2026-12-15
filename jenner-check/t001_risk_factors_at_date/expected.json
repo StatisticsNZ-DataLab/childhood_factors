@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-15T08:31:11.252966Z",
+  "_captured_run_id": "r_f30c164d872d4faf8fdeea551f0d13e7",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.POP_0_14_RISK_INDICATORS has 24 observations and 22 variables.",
+    "NOTE: PROCEDURE TABULATE used"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
