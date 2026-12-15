@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_residency_status",
+  "source_file": "tsy-chhd/current-population-creation.sas",
+  "source_blob_sha": "56656b93237b7e1ddb55b97c28f8a47a63f52fee",
+  "source_commit": "42ef0827c8a8bf214dedc2b0267cdf210baa5c06",
+  "notes": "Lines 211-298: nonres/spine4 residency status merge, PROC FORMAT and PROC FREQ, unmodified; spine3/births/res/nonresidents mocked with small DATA steps instead of SQL pass-through."
+}

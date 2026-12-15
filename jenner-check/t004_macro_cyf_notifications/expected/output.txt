@@ -1,0 +1,9 @@
+                                                   The Jenner System              08:31 Tuesday, December 15, 2026     1
+
+                  snz_     child_        child_             child_            child_             child_
+           Obs     uid    not_by5    Pol_FV_not_by5    YJ_referral_by5    CYF_place_by5    any_fdgs_abuse_by5
+
+            1       1        1              1                 1                 1                   3
+            2       2        0              1                 0                 0                   1
+            3       3        1              0                 0                 1                   0
+

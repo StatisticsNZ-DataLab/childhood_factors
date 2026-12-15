@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-15T08:31:11.256680Z",
+  "_captured_run_id": "r_74ceceffe3ef45db90fa081bcab4720f",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.SPINE4 has 17 observations and 6 variables.",
+    "NOTE: PROCEDURE FREQ used"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
